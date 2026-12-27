@@ -2,6 +2,7 @@
 	import ConvolutionAnimator from './ConvolutionAnimator.svelte';
   import { singleConv } from '../utils/cnn.js';
   import { createEventDispatcher } from 'svelte';
+  import { t } from '../i18n';
 
   export let input;
   export let kernel;
@@ -108,7 +109,7 @@
 </style>
 
 {#if !isExited}
-  <div class="container" id="detailview-container">
+  <div class="container" id="detailview-container" dir="ltr">
 
     <!-- old stride input -->
     <!-- <div class="columns is-mobile">
@@ -130,28 +131,28 @@
 
       <div class="control-pannel">
 
-        <div class="title-text">
-          Convolution
+        <div class="title-text" dir="auto">
+          {$t('detailView.convolution.title')}
         </div>
 
         <div class="buttons">
-          <div class="control-button" on:click={handleScroll} title="Jump to article section">
+          <div class="control-button" on:click={handleScroll} title={$t('detailView.jumpToArticle')}>
             <i class="fas fa-info-circle"></i>
           </div>
 
-          <div class="play-button control-button" on:click={handleClickPause} title="Play animation">
+          <div class="play-button control-button" on:click={handleClickPause} title={isPaused ? $t('detailView.playAnimation') : $t('detailView.pauseAnimation')}>
             {@html isPaused ?
               '<i class="fas fa-play-circle play-icon"></i>' :
               '<i class="fas fa-pause-circle"></i>'}
           </div>
 
-          <div class="delete-button control-button" on:click={handleClickX} title="Close">
+          <div class="delete-button control-button" on:click={handleClickX} title={$t('detailView.close')}>
             <i class="fas control-icon fa-times-circle"></i>
           </div>
         </div>
       </div>
 
-      <div class="container is-centered">
+      <div class="container is-centered" dir="ltr">
         <ConvolutionAnimator on:message={handlePauseFromInteraction} 
           kernel={kernel} image={input} output={outputFinal} 
           stride={stride} dilation={dilation} isPaused={isPaused}
@@ -159,10 +160,10 @@
           isInputInputLayer={isInputInputLayer} />
       </div>
 
-      <div class="annotation">
-        <img src='PUBLIC_URL/assets/img/pointer.svg' alt='pointer icon'>
+      <div class="annotation" dir="auto">
+        <img src='PUBLIC_URL/assets/img/pointer.svg' alt={$t('detailView.pointerAlt')}>
         <div class="annotation-text">
-          <span style="font-weight:600">Hover over</span> the matrices to change kernel position.
+          <span style="font-weight:600">{$t('detailView.convolution.hintBold')}</span>{$t('detailView.convolution.hintRest')}
         </div>
       </div>
 

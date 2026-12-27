@@ -280,12 +280,12 @@
 
 </script>
 
-<div class="legend"
+<div class="legend" dir="ltr"
   bind:this={legendFinal}>
   <!-- <svg id="legend" width=100% height=100%></svg> -->
 </div>
 
-<div class="grid"
+<div class="grid" dir="ltr"
   bind:this={gridFinal}>
-  <svg id="grid" width=100% height=100%></svg>
+  <svg id="grid" dir="ltr" width=100% height=100%></svg>
 </div>

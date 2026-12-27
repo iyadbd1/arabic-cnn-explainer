@@ -8,6 +8,17 @@ import replace from '@rollup/plugin-replace';
 
 const production = !process.env.ROLLUP_WATCH;
 
+const jsonLoader = () => ({
+	name: 'json-loader',
+	transform(code, id) {
+		if (!id.endsWith('.json')) return null;
+		return {
+			code: `export default ${code};`,
+			map: { mappings: '' }
+		};
+	}
+});
+
 export default {
 	input: 'src/main.js',
 	output: {
@@ -17,6 +28,7 @@ export default {
 		file: 'public/bundle.js'
 	},
 	plugins: [
+		jsonLoader(),
 		svelte({
 			// enable run-time checks when not in production
 			dev: !production,
@@ -27,7 +39,7 @@ export default {
 			}
 		}),
 
-        replace({PUBLIC_URL: production ? '/cnn-explainer' : ''}),
+        replace({PUBLIC_URL: production ? '/cnn-explainer' : '', preventAssignment: true}),
 
 		// If you have external dependencies installed from
 		// npm, you'll most likely need these plugins. In

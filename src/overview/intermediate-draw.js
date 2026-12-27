@@ -18,6 +18,7 @@ import {
 } from './intermediate-utils.js';
 import { singleConv } from '../utils/cnn.js';
 import { overviewConfig } from '../config.js';
+import { translate, getT } from '../i18n';
 
 // Configs
 const layerColorScales = overviewConfig.layerColorScales;
@@ -547,7 +548,7 @@ const drawIntermediateLayer = (curLayerIndex, leftX, rightX, rightStart,
       .attr('class', `kernel kernel-${ni}`)
       .attr('transform', `translate(${kernelRectX}, ${n.y})`);
 
-    let weightText = 'Kernel weights: [';
+    let weightMatrixStr = '[';
     let f2 = d3.format('.2f');
     for (let r = 0; r < kernelMatrix.length; r++) {
       for (let c = 0; c < kernelMatrix[0].length; c++) {
@@ -564,10 +565,10 @@ const drawIntermediateLayer = (curLayerIndex, leftX, rightX, rightStart,
         if (c === 0 && r == 0) { sep = ''; }
         else if (c === 0) { sep = '; '; }
         else { sep = ', '; }
-        weightText = weightText.concat(sep, `${f2(kernelMatrix[r][c])}`);
+        weightMatrixStr = weightMatrixStr.concat(sep, `${f2(kernelMatrix[r][c])}`);
       }
     }
-    weightText = weightText.concat(']');
+    weightMatrixStr = weightMatrixStr.concat(']');
 
     kernelGroup.append('rect')
       .attr('x', 0)
@@ -580,10 +581,10 @@ const drawIntermediateLayer = (curLayerIndex, leftX, rightX, rightStart,
     kernelGroup.style('pointer-events', 'all')
       .style('cursor', 'crosshair')
       .on('mouseover', () => {
-        hoverInfoStore.set( {show: true, text: weightText} );
+        hoverInfoStore.set( {show: true, text: getT('intermediate.kernelWeights', { weights: weightMatrixStr })} );
       })
       .on('mouseleave', () => {
-        hoverInfoStore.set( {show: false, text: weightText} );
+        hoverInfoStore.set( {show: false, text: getT('intermediate.kernelWeights', { weights: weightMatrixStr })} );
       })
       .on('click', () => {d3.event.stopPropagation()});
 
@@ -673,10 +674,10 @@ const drawIntermediateLayer = (curLayerIndex, leftX, rightX, rightStart,
         .style('fill', gappedColorScale(layerColorScales.weight, kernelRange,
           d.bias, kernelColorGap))
         .on('mouseover', () => {
-          hoverInfoStore.set( {show: true, text: `Bias: ${formater(d.bias)}`} );
+          hoverInfoStore.set( {show: true, text: getT('intermediate.biasValue', { value: formater(d.bias) })} );
         })
         .on('mouseleave', () => {
-          hoverInfoStore.set( {show: false, text: `Bias: ${formater(d.bias)}`} );
+          hoverInfoStore.set( {show: false, text: getT('intermediate.biasValue', { value: formater(d.bias) })} );
         });
 
     // Link from bias to the plus symbol
@@ -698,10 +699,10 @@ const drawIntermediateLayer = (curLayerIndex, leftX, rightX, rightStart,
       .style('fill', gappedColorScale(layerColorScales.weight, kernelRange,
         d.bias, kernelColorGap))
       .on('mouseover', () => {
-        hoverInfoStore.set( {show: true, text: `Bias: ${formater(d.bias)}`} );
+        hoverInfoStore.set( {show: true, text: getT('intermediate.biasValue', { value: formater(d.bias) })} );
       })
       .on('mouseleave', () => {
-        hoverInfoStore.set( {show: false, text: `Bias: ${formater(d.bias)}`} );
+        hoverInfoStore.set( {show: false, text: getT('intermediate.biasValue', { value: formater(d.bias) })} );
       });
     
     // Link from bias to the plus symbol
@@ -742,11 +743,12 @@ const drawIntermediateLayer = (curLayerIndex, leftX, rightX, rightStart,
     })
     .classed('hidden', detailedMode)
     .append('text')
+    .attr('class', 'inter-label-text')
     .style('text-anchor', 'middle')
     .style('dominant-baseline', 'middle')
     .style('font-weight', 800)
     .style('opacity', '0.8')
-    .text('intermediate');
+    .text(getT('layers.intermediate'));
   
   intermediateLayer.append('g')
     .attr('class', 'animation-control')
@@ -765,7 +767,7 @@ const drawIntermediateLayer = (curLayerIndex, leftX, rightX, rightStart,
     .attr('width', 13);
 
   // Draw the detailed model layer label
-  intermediateLayer.append('g')
+  const interDetailedText = intermediateLayer.append('g')
     .attr('class', 'layer-intermediate-label layer-detailed-label')
     .attr('transform', () => {
       let x = intermediateX1 + nodeLength / 2;
@@ -777,10 +779,13 @@ const drawIntermediateLayer = (curLayerIndex, leftX, rightX, rightStart,
     .style('text-anchor', 'middle')
     .style('dominant-baseline', 'middle')
     .style('opacity', '0.7')
-    .style('font-weight', 800)
-    .append('tspan')
-    .text('intermediate')
-    .append('tspan')
+    .style('font-weight', 800);
+
+  interDetailedText.append('tspan')
+    .attr('class', 'inter-detailed-label-tspan')
+    .text(getT('layers.intermediate'));
+
+  interDetailedText.append('tspan')
     .style('font-size', '8px')
     .style('font-weight', 'normal')
     .attr('x', 0)
@@ -848,8 +853,8 @@ const drawIntermediateLayerAnnotation = (arg) => {
     .attr('class', 'kernel-annotation');
   
   kernelAnnotation.append('text')
-    .text('Kernel')
-    .attr('class', 'annotation-text')
+    .text(getT('intermediate.kernel'))
+    .attr('class', 'annotation-text inter-kernel-label')
     .attr('x', leftX - 2.5 * kernelRectLength * 3)
     .attr('y', nodeCoordinate[curLayerIndex - 1][0].y + kernelRectLength * 3)
     .style('dominant-baseline', 'baseline')
@@ -899,14 +904,16 @@ const drawIntermediateLayerAnnotation = (arg) => {
     .style('text-anchor', isFirstConv ? 'start' : 'end');
   
   slideText.append('tspan')
+    .attr('class', 'inter-slide1-l1')
     .style('dominant-baseline', 'hanging')
-    .text('Slide kernel over input channel');
+    .text(getT('intermediate.slideLine1'));
 
   slideText.append('tspan')
+    .attr('class', 'inter-slide1-l2')
     .attr('x', sliderX)
     .attr('dy', '1em')
     .style('dominant-baseline', 'hanging')
-    .text('to get intermediate result');
+    .text(getT('intermediate.slideLine2'));
 
   // slideText.append('tspan')
   //   .attr('x', sliderX)
@@ -915,16 +922,18 @@ const drawIntermediateLayerAnnotation = (arg) => {
   //   .text('');
 
   slideText.append('tspan')
+    .attr('class', 'inter-slide1-click-bold')
     .attr('x', sliderX)
     .attr('dy', '1.2em')
     .style('dominant-baseline', 'hanging')
     .style('font-weight', 700)
-    .text('Click ');
+    .text(getT('intermediate.clickBold'));
   
   slideText.append('tspan')
+    .attr('class', 'inter-slide1-click-rest')
     .style('dominant-baseline', 'hanging')
     .style('font-weight', 400)
-    .text('to learn more')
+    .text(getT('intermediate.clickRest'))
 
   drawArrow({
     group: group,
@@ -946,26 +955,30 @@ const drawIntermediateLayerAnnotation = (arg) => {
     .style('text-anchor', isFirstConv ? 'start' : 'end');
 
   slideText2.append('tspan')
+    .attr('class', 'inter-slide2-l1')
     .style('dominant-baseline', 'hanging')
-    .text('Each input chanel');
+    .text(getT('intermediate.eachChannelLine1'));
 
   slideText2.append('tspan')
+    .attr('class', 'inter-slide2-l2')
     .attr('x', sliderX)
     .attr('dy', '1em')
     .style('dominant-baseline', 'hanging')
-    .text('gets a different kernel');
+    .text(getT('intermediate.eachChannelLine2'));
 
   slideText2.append('tspan')
+    .attr('class', 'inter-slide2-hover-bold')
     .attr('x', sliderX)
     .attr('dy', '1.3em')
     .style('font-weight', 700)
     .style('dominant-baseline', 'hanging')
-    .text('Hover over ');
+    .text(getT('intermediate.hoverBold'));
 
   slideText2.append('tspan')
+    .attr('class', 'inter-slide2-hover-rest')
     .style('font-weight', 400)
     .style('dominant-baseline', 'hanging')
-    .text('to see value!')
+    .text(getT('intermediate.hoverRest'))
 
   drawArrow({
     group: group,
@@ -1005,14 +1018,16 @@ const drawIntermediateLayerAnnotation = (arg) => {
     .style('text-anchor', 'start');
   
   plusText.append('tspan')
+    .attr('class', 'inter-sum-l1')
     .style('dominant-baseline', 'hanging')
-    .text('Add up all intermediate');
+    .text(getT('intermediate.sumLine1'));
   
   plusText.append('tspan')
+    .attr('class', 'inter-sum-l2')
     .attr('x', textX)
     .attr('dy', '1em')
     .style('dominant-baseline', 'hanging')
-    .text('results and then add bias');
+    .text(getT('intermediate.sumLine2'));
   
   if (i === 9) {
     drawArrow({
@@ -1046,13 +1061,31 @@ const drawIntermediateLayerAnnotation = (arg) => {
     biasTextY -= 2 * kernelRectLength + 5;
   }
   plusAnnotation.append('text')
-    .attr('class', 'annotation-text')
+    .attr('class', 'annotation-text inter-bias-label')
     .attr('x', intermediateX2 + plusSymbolRadius)
     .attr('y', biasTextY)
     .style('text-anchor', 'middle')
     .style('dominant-baseline', i === 0 ? 'hanging' : 'baseline')
-    .text('Bias');
+    .text(getT('intermediate.bias'));
 }
+
+export const updateIntermediateTranslations = (lang) => {
+  if (!svg) return;
+  svg.selectAll('.inter-label-text').text(translate(lang, 'layers.intermediate'));
+  svg.selectAll('.inter-detailed-label-tspan').text(translate(lang, 'layers.intermediate'));
+  svg.selectAll('.inter-kernel-label').text(translate(lang, 'intermediate.kernel'));
+  svg.selectAll('.inter-slide1-l1').text(translate(lang, 'intermediate.slideLine1'));
+  svg.selectAll('.inter-slide1-l2').text(translate(lang, 'intermediate.slideLine2'));
+  svg.selectAll('.inter-slide1-click-bold').text(translate(lang, 'intermediate.clickBold'));
+  svg.selectAll('.inter-slide1-click-rest').text(translate(lang, 'intermediate.clickRest'));
+  svg.selectAll('.inter-slide2-l1').text(translate(lang, 'intermediate.eachChannelLine1'));
+  svg.selectAll('.inter-slide2-l2').text(translate(lang, 'intermediate.eachChannelLine2'));
+  svg.selectAll('.inter-slide2-hover-bold').text(translate(lang, 'intermediate.hoverBold'));
+  svg.selectAll('.inter-slide2-hover-rest').text(translate(lang, 'intermediate.hoverRest'));
+  svg.selectAll('.inter-sum-l1').text(translate(lang, 'intermediate.sumLine1'));
+  svg.selectAll('.inter-sum-l2').text(translate(lang, 'intermediate.sumLine2'));
+  svg.selectAll('.inter-bias-label').text(translate(lang, 'intermediate.bias'));
+};
 
 /**
  * Append a filled rectangle under a pair of nodes.

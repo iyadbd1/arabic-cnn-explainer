@@ -7,6 +7,7 @@
   } from './DetailviewUtils.js';
   import Dataview from './Dataview.svelte';
   import KernelMathView from './KernelMathView.svelte';
+  import { t } from '../i18n';
   // image: nxn array -- prepadded.
   // kernel: mxm array.
   // stride: int
@@ -103,25 +104,25 @@
   }
 </style>
 
-<div class="column has-text-centered">
+<div class="column has-text-centered" dir="ltr">
   <div class="header-text">
-    Input ({image.length}, {image[0].length})
+    <span dir="auto">{$t('detailView.inputLabel')}</span> <bdi dir="ltr">({image.length}, {image[0].length})</bdi>
   </div>
   <Dataview on:message={handleMouseover} data={testImage} highlights={inputHighlights} outputLength={output.length}
       isKernelMath={false} constraint={getVisualizationSizeConstraint(image.length)}
       dataRange={dataRange} stride={stride} colorScale={colorScale}
       isInputLayer={isInputInputLayer}/>
 </div>
-<div class="column has-text-centered">
+<div class="column has-text-centered" dir="ltr">
   <KernelMathView data={testInputMatrixSlice} kernel={testKernel} constraint={getVisualizationSizeConstraint(kernel.length)}
                   dataRange={dataRange} kernelRange={getDataRange(kernel)} colorScale={colorScale}
                   isInputLayer={isInputInputLayer}/>
   <Dataview data={testOutputMatrixSlice} highlights={outputHighlights} isKernelMath={true} 
       constraint={getVisualizationSizeConstraint(kernel.length)} dataRange={dataRange}/>
 </div>
-<div class="column has-text-centered">
+<div class="column has-text-centered" dir="ltr">
   <div class="header-text">
-    Output ({output.length}, {output[0].length})
+    <span dir="auto">{$t('detailView.outputLabel')}</span> <bdi dir="ltr">({output.length}, {output[0].length})</bdi>
   </div>
   <Dataview on:message={handleMouseover} data={testOutput} highlights={outputHighlights} isKernelMath={false}
       outputLength={output.length} constraint={getVisualizationSizeConstraint(output.length)} dataRange={dataRange} stride={stride}/>

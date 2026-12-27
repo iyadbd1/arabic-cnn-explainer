@@ -14,6 +14,7 @@ import {
   drawArrow
 } from './intermediate-utils.js';
 import { overviewConfig } from '../config.js';
+import { translate, getT } from '../i18n';
 
 // Configs
 const layerColorScales = overviewConfig.layerColorScales;
@@ -24,6 +25,7 @@ const kernelRectLength = overviewConfig.kernelRectLength;
 const svgPaddings = overviewConfig.svgPaddings;
 const gapRatio = overviewConfig.gapRatio;
 const classList = overviewConfig.classLists;
+const classKeys = overviewConfig.classKeys;
 const formater = d3.format('.4f');
 
 // Shared variables
@@ -117,7 +119,7 @@ const logitCircleMouseOverHandler = (i) => {
   // Update the hover info UI
   hoverInfoStore.set({
     show: true,
-    text: `Logit: ${formater(logits[i])}`
+    text: getT('flatten.logitValue', { value: formater(logits[i]) })
   })
 
   // Highlight the text in the detail view
@@ -166,7 +168,7 @@ const logitCircleMouseLeaveHandler = (i) => {
   // Update the hover info UI
   hoverInfoStore.set({
     show: false,
-    text: `Logit: ${formater(logits[i])}`
+    text: getT('flatten.logitValue', { value: formater(logits[i]) })
   })
 
   // Dehighlight the text in the detail view
@@ -589,11 +591,12 @@ const drawLogitLayer = (arg) => {
     });
 
   logitLabel.append('text')
+    .attr('class', 'flatten-logit-label')
     .style('text-anchor', 'middle')
     .style('dominant-baseline', 'middle')
     .style('opacity', 0.8)
     .style('font-weight', 800)
-    .text('logit');
+    .text(getT('layers.logit'));
 }
 
 const removeLogitLayer = () => {
@@ -736,24 +739,31 @@ const softmaxClicked = (arg) => {
         let text = softmaxDetailAnnotation.append('text')
           .attr('x', textX)
           .attr('y', textY)
-          .attr('class', 'annotation-text softmax-detail-text')
+          .attr('class', 'annotation-text softmax-detail-text flatten-norm-text')
           .style('dominant-baseline', 'baseline')
           .style('text-anchor', 'middle')
-          .text('Normalize ');
-        
-        text.append('tspan') 
-          .attr('dx', 1)
-          .style('fill', '#E56014')
-          .text('logits');
+          .text(null);
         
         text.append('tspan')
-          .attr('dx', 1)
-          .text(' into');
+          .attr('class', 'flatten-norm-prefix')
+          .text(getT('flatten.normalizePrefix'));
 
         text.append('tspan')
+          .attr('class', 'flatten-norm-logits')
+          .attr('dx', 1)
+          .style('fill', '#E56014')
+          .text(getT('flatten.normalizeLogits'));
+        
+        text.append('tspan')
+          .attr('class', 'flatten-norm-middle')
+          .attr('dx', 1)
+          .text(getT('flatten.normalizeMiddle'));
+
+        text.append('tspan')
+          .attr('class', 'flatten-norm-l2')
           .attr('x', textX)
           .attr('dy', '1.1em')
-          .text('class probabilities');
+          .text(getT('flatten.normalizeLine2'));
 
         if (selectedI === 0) {
           drawArrow({
@@ -785,7 +795,7 @@ const softmaxClicked = (arg) => {
         let arrowTX = centerX + 20;
         let arrowTY = (svgPaddings.top + vSpaceAroundGap) / 2 + 5;
 
-        softmaxDetailAnnotation.append('g')
+        const logitDetailedTextEl = softmaxDetailAnnotation.append('g')
           .attr('class', 'layer-detailed-label')
           .attr('transform', () => {
             let x = centerX;
@@ -794,32 +804,38 @@ const softmaxClicked = (arg) => {
           })
           .classed('hidden', !detailedMode)
           .append('text')
-          // .attr('x', centerX)
-          // .attr('y',  (svgPaddings.top + vSpaceAroundGap) / 2 - 6)
           .style('opacity', 0.7)
           .style('dominant-baseline', 'middle')
           .style('font-size', '12px')
-          .style('font-weight', '800')
-          .append('tspan')
+          .style('font-weight', '800');
+
+        logitDetailedTextEl.append('tspan')
+          .attr('class', 'flatten-logit-detailed-tspan')
           .attr('x', 0)
-          .text('logit')
-          .append('tspan')
+          .text(getT('layers.logit'));
+
+        logitDetailedTextEl.append('tspan')
           .attr('x', 0)
           .style('font-size', '8px')
           .style('font-weight', 'normal')
           .attr('dy', '1.5em')
           .text('(10)');
 
-        softmaxDetailAnnotation.append('text')
-          .attr('class', 'annotation-text')
+        const beforeNormText = softmaxDetailAnnotation.append('text')
+          .attr('class', 'annotation-text flatten-before-norm')
           .attr('x', textX)
           .attr('y', (svgPaddings.top + vSpaceAroundGap) / 2 + 3)
-          .style('text-anchor', 'start')
-          .text('Before')
-          .append('tspan')
+          .style('text-anchor', 'start');
+
+        beforeNormText.append('tspan')
+          .attr('class', 'flatten-before-norm-l1')
+          .text(getT('flatten.beforeNormLine1'));
+
+        beforeNormText.append('tspan')
+          .attr('class', 'flatten-before-norm-l2')
           .attr('x', textX)
           .attr('dy', '1em')
-          .text('normalization')
+          .text(getT('flatten.beforeNormLine2'));
 
 
         drawArrow({
@@ -833,16 +849,21 @@ const softmaxClicked = (arg) => {
           marker: 'marker-alt'
         });
 
-        softmaxDetailAnnotation.append('text')
-          .attr('class', 'annotation-text')
+        const afterNormText = softmaxDetailAnnotation.append('text')
+          .attr('class', 'annotation-text flatten-after-norm')
           .attr('x', nodeCoordinate[layerIndexDict['output']][0].x - 35)
           .attr('y', (svgPaddings.top + vSpaceAroundGap) / 2 + 3)
-          .style('text-anchor', 'end')
-          .text('After')
-          .append('tspan')
+          .style('text-anchor', 'end');
+
+        afterNormText.append('tspan')
+          .attr('class', 'flatten-after-norm-l1')
+          .text(getT('flatten.afterNormLine1'));
+
+        afterNormText.append('tspan')
+          .attr('class', 'flatten-after-norm-l2')
           .attr('x', nodeCoordinate[layerIndexDict['output']][0].x - 35)
           .attr('dy', '1em')
-          .text('normalization')
+          .text(getT('flatten.afterNormLine2'));
 
         drawArrow({
           group: softmaxDetailAnnotation,
@@ -860,12 +881,13 @@ const softmaxClicked = (arg) => {
           softmaxDetailAnnotation.append('text')
             .attr('x', centerX)
             .attr('y', nodeCoordinate[curLayerIndex - 1][i].y + nodeLength / 2 + 8)
-            .attr('class', 'annotation-text softmax-detail-text')
+            .attr('class', 'annotation-text softmax-detail-text flatten-logit-class-text')
             .attr('id', `logit-text-${i}`)
+            .attr('data-class-key', classKeys[i])
             .style('text-anchor', 'middle')
             .style('dominant-baseline', 'hanging')
             .style('opacity', 0)
-            .text(`${classList[i]}`);
+            .text(getT(`classes.${classKeys[i]}`));
         }
 
         let hoverTextGroup = softmaxDetailAnnotation.append('g')
@@ -885,32 +907,39 @@ const softmaxClicked = (arg) => {
           .attr('y', textY)
           .attr('class', 'annotation-text softmax-detail-text softmax-hover-text')
           .style('text-anchor', 'start')
-          .style('dominant-baseline', 'baseline')
-          .append('tspan')
+          .style('dominant-baseline', 'baseline');
+
+        hoverText.append('tspan')
+          .attr('class', 'flatten-hl-bold')
           .style('font-weight', 700)
           .style('dominant-baseline', 'baseline')
-          .text(`Hover over `)
-          .append('tspan')
+          .text(getT('flatten.hoverLogitBold'));
+
+        hoverText.append('tspan')
+          .attr('class', 'flatten-hl-tosee')
           .style('font-weight', 400)
           .style('dominant-baseline', 'baseline')
-          .text('to see');
+          .text(getT('flatten.hoverLogitToSee'));
         
         hoverText.append('tspan')
+          .attr('class', 'flatten-hl-its')
           .style('dominant-baseline', 'baseline')
           .attr('x', textX)
           .attr('dy', '1em')
-          .text('its ');
+          .text(getT('flatten.hoverLogitIts'));
 
         hoverText.append('tspan')
+          .attr('class', 'flatten-hl-word')
           .style('dominant-baseline', 'baseline')
           .attr('dx', 1)
           .style('fill', '#E56014')
-          .text('logit');
+          .text(getT('flatten.hoverLogitWord'));
         
         hoverText.append('tspan')
+          .attr('class', 'flatten-hl-val')
           .style('dominant-baseline', 'baseline')
           .attr('dx', 1)
-          .text(' value');
+          .text(getT('flatten.hoverLogitValue'));
         
         drawArrow({
           group: hoverTextGroup,
@@ -1121,12 +1150,12 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     if (d.weight === undefined) {
       hoverInfo = {
         show: true,
-        text: `Pixel value: ${formater(flattenFactoredFDict[index])}`
+        text: getT('flatten.pixelValue', { value: formater(flattenFactoredFDict[index]) })
       };
     } else {
       hoverInfo = {
         show: true,
-        text: `Weight: ${formater(d.weight)}`
+        text: getT('flatten.weightValue', { value: formater(d.weight) })
       };
     }
     hoverInfoStore.set(hoverInfo);
@@ -1157,12 +1186,12 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     if (d.weight === undefined) {
       hoverInfo = {
         show: false,
-        text: `Pixel value: ${formater(flattenFactoredFDict[index])}`
+        text: getT('flatten.pixelValue', { value: formater(flattenFactoredFDict[index]) })
       };
     } else {
       hoverInfo = {
         show: false,
-        text: `Weight: ${formater(d.weight)}`
+        text: getT('flatten.weightValue', { value: formater(d.weight) })
       };
     }
     hoverInfoStore.set(hoverInfo);
@@ -1377,10 +1406,10 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     .style('fill', gappedColorScale(layerColorScales.weight,
         flattenRange, d.bias, 0.35))
     .on('mouseover', () => {
-      hoverInfoStore.set( {show: true, text: `Bias: ${formater(d.bias)}`} );
+      hoverInfoStore.set( {show: true, text: getT('intermediate.biasValue', { value: formater(d.bias) })} );
     })
     .on('mouseleave', () => {
-      hoverInfoStore.set( {show: false, text: `Bias: ${formater(d.bias)}`} );
+      hoverInfoStore.set( {show: false, text: getT('intermediate.biasValue', { value: formater(d.bias) })} );
     })
     .on('click', () => { d3.event.stopPropagation(); });
   
@@ -1463,7 +1492,7 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     .style('dominant-baseline', 'middle')
     .style('font-size', '12px')
     .style('opacity', 0.5)
-    .text('softmax');
+    .text(getT('layers.softmax'));
 
   // Draw the layer label
   let layerLabel = intermediateLayer.append('g')
@@ -1485,10 +1514,11 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     });
   
   layerLabel.append('text')
+    .attr('class', 'flatten-layer-label-text')
     .style('dominant-baseline', 'middle')
     .style('opacity', 0.8)
     .style('font-weight', 800)
-    .text('flatten');
+    .text(getT('layers.flatten'));
 
   let svgHeight = Number(d3.select('#cnn-svg').style('height').replace('px', '')) + 150;
   let scroll = new SmoothScroll('a[href*="#"]', {offset: -svgHeight});
@@ -1510,15 +1540,18 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     });
   
   detailedLabelGroup.append('title')
-    .text('Move to article section');
+    .attr('class', 'flatten-move-title')
+    .text(getT('overview.moveToArticle'));
 
   let detailedLabelText = detailedLabelGroup.append('text')
     .style('text-anchor', 'middle')
     .style('dominant-baseline', 'middle')
     .style('opacity', '0.7')
-    .style('font-weight', 800)
-    .append('tspan')
-    .text('flatten');
+    .style('font-weight', 800);
+
+  detailedLabelText.append('tspan')
+    .attr('class', 'flatten-detailed-label-text')
+    .text(getT('layers.flatten'));
   
   let dimension = cnn[layerIndexDict['max_pool_2']].length * 
     cnn[layerIndexDict['max_pool_2']][0].output.length *
@@ -1618,43 +1651,51 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     .style('text-anchor', 'middle');
   
   plusText.append('tspan')
+    .attr('class', 'flatten-sum-l1')
     .style('dominant-baseline', 'hanging')
-    .text('Add up all products');
+    .text(getT('flatten.addUpProducts'));
   
   plusText.append('tspan')
+    .attr('class', 'flatten-sum-open')
     .attr('x', textX)
     .attr('dy', '1em')
     .style('dominant-baseline', 'hanging')
-    .text('(');
+    .text(getT('flatten.openParen'));
 
   plusText.append('tspan')
+    .attr('class', 'flatten-sum-elem')
     .style('fill', '#66a3c8')
     .style('dominant-baseline', 'hanging')
-    .text('element');
+    .text(getT('flatten.element'));
 
   plusText.append('tspan')
+    .attr('class', 'flatten-sum-times')
     .style('dominant-baseline', 'hanging')
-    .text(' × ');
+    .text(getT('flatten.times'));
 
   plusText.append('tspan')
+    .attr('class', 'flatten-sum-weight')
     .style('dominant-baseline', 'hanging')
     .style('fill', '#b58946')
-    .text('weight');
+    .text(getT('flatten.weight'));
 
   plusText.append('tspan')
+    .attr('class', 'flatten-sum-close')
     .style('dominant-baseline', 'hanging')
-    .text(')');
+    .text(getT('flatten.closeParen'));
 
   plusText.append('tspan')
+    .attr('class', 'flatten-sum-then')
     .attr('x', textX)
     .attr('dy', '1em')
     .style('dominant-baseline', 'hanging')
-    .text('and then ');
+    .text(getT('flatten.andThen'));
 
   plusText.append('tspan')
+    .attr('class', 'flatten-sum-bias')
     .style('dominant-baseline', 'hanging')
     .style('fill', '#479d94')
-    .text('bias');
+    .text(getT('flatten.bias'));
   
   drawArrow({
     group: plusAnnotation,
@@ -1672,29 +1713,34 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
   biasTextY -= 2 * kernelRectLength + 4;
   
   flattenLayerLeftPart.append('text')
-    .attr('class', 'annotation-text')
+    .attr('class', 'annotation-text flatten-bias-label')
     .attr('x', intermediateX2 + plusSymbolRadius)
     .attr('y', biasTextY)
     .style('text-anchor', 'middle')
     .style('dominant-baseline', 'baseline')
-    .text('Bias');
+    .text(getT('intermediate.bias'));
   
   // Add annotation for the softmax symbol
   let softmaxAnnotation = intermediateLayerAnnotation.append('g')
     .attr('class', 'softmax-annotation');
   
-  softmaxAnnotation.append('text')
+  let softmaxClickText = softmaxAnnotation.append('text')
     .attr('x', softmaxX + softmaxWidth / 2)
     .attr('y', softmaxTextY)
     .attr('class', 'annotation-text')
     .style('dominant-baseline', 'baseline')
-    .style('text-anchor', 'middle')
+    .style('text-anchor', 'middle');
+
+  softmaxClickText.append('tspan')
+    .attr('class', 'flatten-click-bold')
     .style('font-weight', 700)
-    .text('Click ')
-    .append('tspan')
+    .text(getT('flatten.clickBold'));
+
+  softmaxClickText.append('tspan')
+    .attr('class', 'flatten-click-rest')
     .attr('dx', 1)
     .style('font-weight', 400)
-    .text('to learn more');
+    .text(getT('flatten.clickRest'));
 
   drawArrow({
     group: softmaxAnnotation,
@@ -1720,28 +1766,32 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     .style('dominant-baseline', 'hanging')
     .style('text-anchor', 'middle');
 
-  let tempTspan = flattenText.append('tspan')
+  flattenText.append('tspan')
+    .attr('class', 'flatten-hm-bold')
     .style('dominant-baseline', 'hanging')
     .style('font-weight', 700)
-    .text('Hover over ');
+    .text(getT('flatten.hoverMatrixBold'));
   
-  tempTspan.append('tspan')
+  flattenText.append('tspan')
+    .attr('class', 'flatten-hm-to')
     .attr('dx', 1)
     .style('font-weight', 400)
     .style('dominant-baseline', 'hanging')
-    .text('matrix to');
+    .text(getT('flatten.hoverMatrixTo'));
   
   flattenText.append('tspan')
+    .attr('class', 'flatten-hm-l2')
     .style('dominant-baseline', 'hanging')
     .attr('x', textX)
     .attr('dy', '1em')
-    .text('see how it is flattened');
+    .text(getT('flatten.hoverMatrixLine2'));
   
   flattenText.append('tspan')
+    .attr('class', 'flatten-hm-l3')
     .style('dominant-baseline', 'hanging')
     .attr('x', textX)
     .attr('dy', '1em')
-    .text('into a 1D array!');
+    .text(getT('flatten.hoverMatrixLine3'));
 
   drawArrow({
     group: flattenAnnotation,
@@ -1764,20 +1814,23 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     .style('text-anchor', 'middle');
 
   middleText.append('tspan')
+    .attr('class', 'flatten-sf-l1')
     .style('dominant-baseline', 'hanging')
-    .text('Same flattening');
+    .text(getT('flatten.sameFlattenLine1'));
   
   middleText.append('tspan')
+    .attr('class', 'flatten-sf-l2')
     .style('dominant-baseline', 'hanging')
     .attr('x', textX)
     .attr('dy', '1em')
-    .text('operation for');
+    .text(getT('flatten.sameFlattenLine2'));
 
   middleText.append('tspan')
+    .attr('class', 'flatten-sf-l3')
     .style('dominant-baseline', 'hanging')
     .attr('x', textX)
     .attr('dy', '1em')
-    .text('each neuron');
+    .text(getT('flatten.sameFlattenLine3'));
 
   drawArrow({
     group: flattenAnnotation,
@@ -1816,7 +1869,6 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     .outerRadius(radius);
 
   let arcs = pie(cnn.flatten);
-  console.log(arcs);
 
   let test = svg.append('g')
     .attr('class', 'test')
@@ -1838,3 +1890,47 @@ export const drawFlatten = (curLayerIndex, d, i, width, height) => {
     .ease(d3.easeCubicInOut)
     .style('opacity', 1);
 }
+
+export const updateFlattenTranslations = (lang) => {
+  if (!svg) return;
+  svg.selectAll('.flatten-logit-label').text(translate(lang, 'layers.logit'));
+  svg.selectAll('.flatten-logit-detailed-tspan').text(translate(lang, 'layers.logit'));
+  svg.selectAll('.flatten-layer-label-text').text(translate(lang, 'layers.flatten'));
+  svg.selectAll('.flatten-detailed-label-text').text(translate(lang, 'layers.flatten'));
+  svg.selectAll('.flatten-move-title').text(translate(lang, 'overview.moveToArticle'));
+  svg.selectAll('.flatten-norm-prefix').text(translate(lang, 'flatten.normalizePrefix'));
+  svg.selectAll('.flatten-norm-logits').text(translate(lang, 'flatten.normalizeLogits'));
+  svg.selectAll('.flatten-norm-middle').text(translate(lang, 'flatten.normalizeMiddle'));
+  svg.selectAll('.flatten-norm-l2').text(translate(lang, 'flatten.normalizeLine2'));
+  svg.selectAll('.flatten-before-norm-l1').text(translate(lang, 'flatten.beforeNormLine1'));
+  svg.selectAll('.flatten-before-norm-l2').text(translate(lang, 'flatten.beforeNormLine2'));
+  svg.selectAll('.flatten-after-norm-l1').text(translate(lang, 'flatten.afterNormLine1'));
+  svg.selectAll('.flatten-after-norm-l2').text(translate(lang, 'flatten.afterNormLine2'));
+  svg.selectAll('.flatten-logit-class-text').each(function() {
+    const key = d3.select(this).attr('data-class-key');
+    if (key) d3.select(this).text(translate(lang, `classes.${key}`));
+  });
+  svg.selectAll('.flatten-hl-bold').text(translate(lang, 'flatten.hoverLogitBold'));
+  svg.selectAll('.flatten-hl-tosee').text(translate(lang, 'flatten.hoverLogitToSee'));
+  svg.selectAll('.flatten-hl-its').text(translate(lang, 'flatten.hoverLogitIts'));
+  svg.selectAll('.flatten-hl-word').text(translate(lang, 'flatten.hoverLogitWord'));
+  svg.selectAll('.flatten-hl-val').text(translate(lang, 'flatten.hoverLogitValue'));
+  svg.selectAll('.flatten-sum-l1').text(translate(lang, 'flatten.addUpProducts'));
+  svg.selectAll('.flatten-sum-open').text(translate(lang, 'flatten.openParen'));
+  svg.selectAll('.flatten-sum-elem').text(translate(lang, 'flatten.element'));
+  svg.selectAll('.flatten-sum-times').text(translate(lang, 'flatten.times'));
+  svg.selectAll('.flatten-sum-weight').text(translate(lang, 'flatten.weight'));
+  svg.selectAll('.flatten-sum-close').text(translate(lang, 'flatten.closeParen'));
+  svg.selectAll('.flatten-sum-then').text(translate(lang, 'flatten.andThen'));
+  svg.selectAll('.flatten-sum-bias').text(translate(lang, 'flatten.bias'));
+  svg.selectAll('.flatten-bias-label').text(translate(lang, 'intermediate.bias'));
+  svg.selectAll('.flatten-click-bold').text(translate(lang, 'flatten.clickBold'));
+  svg.selectAll('.flatten-click-rest').text(translate(lang, 'flatten.clickRest'));
+  svg.selectAll('.flatten-hm-bold').text(translate(lang, 'flatten.hoverMatrixBold'));
+  svg.selectAll('.flatten-hm-to').text(translate(lang, 'flatten.hoverMatrixTo'));
+  svg.selectAll('.flatten-hm-l2').text(translate(lang, 'flatten.hoverMatrixLine2'));
+  svg.selectAll('.flatten-hm-l3').text(translate(lang, 'flatten.hoverMatrixLine3'));
+  svg.selectAll('.flatten-sf-l1').text(translate(lang, 'flatten.sameFlattenLine1'));
+  svg.selectAll('.flatten-sf-l2').text(translate(lang, 'flatten.sameFlattenLine2'));
+  svg.selectAll('.flatten-sf-l3').text(translate(lang, 'flatten.sameFlattenLine3'));
+};

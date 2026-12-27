@@ -1,5 +1,7 @@
 <script>
   import { onMount, afterUpdate, createEventDispatcher } from 'svelte';
+  import { overviewConfig } from '../config.js';
+  import { t } from '../i18n';
   export let logits;
   export let logitColors;
   export let selectedI;
@@ -7,6 +9,9 @@
   export let outputName;
   export let outputValue;
   export let startAnimation;
+
+  $: outputClassIdx = overviewConfig.classLists.indexOf(outputName);
+  $: displayOutputName = outputClassIdx >= 0 ? $t(`classes.${overviewConfig.classKeys[outputClassIdx]}`) : outputName;
 
   let softmaxViewComponent;
   let svg = null;
@@ -254,29 +259,29 @@
   }
 </style>
 
-<div class="container" bind:this={softmaxViewComponent}>
+<div class="container" dir="ltr" bind:this={softmaxViewComponent}>
   <div class="box">
 
     <div class="buttons">
-      <div class="control-button" on:click={handleScroll} title="Jump to article section">
+      <div class="control-button" on:click={handleScroll} title={$t('detailView.jumpToArticle')}>
         <i class="fas fa-info-circle"></i>
       </div>
 
-      <div class="delete-button control-button" on:click={handleClickX} title="Close">
+      <div class="delete-button control-button" on:click={handleClickX} title={$t('detailView.close')}>
         <i class="fas control-icon fa-times-circle"></i>
       </div>
     </div>
 
-    <div class="title-text">
-      Softmax Score for <i>"{outputName}"</i>
+    <div class="title-text" dir="auto">
+      {$t('detailView.softmax.titlePrefix')}<i>{$t('detailView.softmax.titleQuoteOpen')}{displayOutputName}{$t('detailView.softmax.titleQuoteClose')}</i>
     </div>
 
-    <svg id="softmax-svg" width="470" height="105"/>
+    <svg id="softmax-svg" dir="ltr" width="470" height="105"/>
 
-    <div class="annotation">
-      <img src='PUBLIC_URL/assets/img/pointer.svg' alt='pointer icon'>
+    <div class="annotation" dir="auto">
+      <img src='PUBLIC_URL/assets/img/pointer.svg' alt={$t('detailView.pointerAlt')}>
       <div class="annotation-text">
-        <span style="font-weight:600">Hover over</span> the numbers to highlight logit circles.
+        <span style="font-weight:600">{$t('detailView.softmax.hintBold')}</span>{$t('detailView.softmax.hintRest')}
       </div>
     </div>
 

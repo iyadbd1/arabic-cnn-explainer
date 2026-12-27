@@ -1,6 +1,7 @@
 <script>
 	import ActivationAnimator from './ActivationAnimator.svelte';
   import { createEventDispatcher } from 'svelte';
+  import { t } from '../i18n';
 
   export let input;
   export let output;
@@ -93,44 +94,44 @@
 </style>
 
 {#if !isExited}
-  <div class="container">
+  <div class="container" dir="ltr">
     <div class="box">
 
       <div class="control-pannel">
 
-        <div class="title-text">
-          ReLU Activation
+        <div class="title-text" dir="auto">
+          {$t('detailView.activation.title')}
         </div>
 
         <div class="buttons">
 
-          <div class="control-button" on:click={handleScroll} title="Jump to article section">
+          <div class="control-button" on:click={handleScroll} title={$t('detailView.jumpToArticle')}>
             <i class="fas fa-info-circle"></i>
           </div>
 
-          <div class="play-button control-button" on:click={handleClickPause} title="Play animation">
+          <div class="play-button control-button" on:click={handleClickPause} title={isPaused ? $t('detailView.playAnimation') : $t('detailView.pauseAnimation')}>
             {@html isPaused ?
               '<i class="fas fa-play-circle play-icon"></i>' :
               '<i class="fas fa-pause-circle"></i>'}
           </div>
 
-          <div class="delete-button control-button" on:click={handleClickX} title="Close">
+          <div class="delete-button control-button" on:click={handleClickX} title={$t('detailView.close')}>
               <i class="fas control-icon fa-times-circle"></i>
           </div>
         </div>
 
       </div>
 
-      <div class="container is-centered is-vcentered">
+      <div class="container is-centered is-vcentered" dir="ltr">
         <ActivationAnimator on:message={handlePauseFromInteraction} 
           image={input} output={output} isPaused={isPaused}
           dataRange={dataRange}/>
       </div>
 
-      <div class="annotation">
-        <img src='PUBLIC_URL/assets/img/pointer.svg' alt='pointer icon'>
+      <div class="annotation" dir="auto">
+        <img src='PUBLIC_URL/assets/img/pointer.svg' alt={$t('detailView.pointerAlt')}>
         <div class="annotation-text">
-          <span style="font-weight:600">Hover over</span> the matrices to change pixel.
+          <span style="font-weight:600">{$t('detailView.activation.hintBold')}</span>{$t('detailView.activation.hintRest')}
         </div>
       </div>
 

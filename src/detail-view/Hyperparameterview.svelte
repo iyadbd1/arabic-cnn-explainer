@@ -1,6 +1,7 @@
 <script>
 	import HyperparameterAnimator from './HyperparameterAnimator.svelte';
   import { singleConv } from '../utils/cnn.js';
+  import { t } from '../i18n';
 
   let inputSize = 5;
   let kernelSize = 2;
@@ -146,10 +147,10 @@
   }
 </style>
 
-<div class="container has-text-centered" id="detailview-container">
+<div class="container has-text-centered" id="detailview-container" dir="ltr">
   <div class="box">
 
-      <div class="control-button" on:click={handleClickPause}>
+      <div class="control-button" on:click={handleClickPause} title={isPaused ? $t('detailView.playAnimation') : $t('detailView.pauseAnimation')}>
         {@html isPaused ?
           '<i class="fas fa-play-circle play-icon"></i>' :
           '<i class="fas fa-pause-circle"></i>'}
@@ -161,7 +162,7 @@
         <div class="input-row">
           <div class="field is-horizontal">
             <div class="field-label is-normal">
-              <label class="label">Input Size:</label>
+              <label class="label" dir="auto">{$t('detailView.hyperparameter.inputSize')}</label>
             </div>
             <input class="input is-very-small" type="number" bind:value={inputSize}
               min={kernelSize} max={7}>
@@ -174,7 +175,7 @@
         <div class="input-row">
           <div class="field is-horizontal">
             <div class="field-label is-normal">
-              <label class="label">Padding:</label>
+              <label class="label" dir="auto">{$t('detailView.hyperparameter.padding')}</label>
             </div>
             <input class="input is-very-small" type="number" bind:value={padding} min={0}
               max={kernelSize - 1}>
@@ -187,7 +188,7 @@
         <div class="input-row">
           <div class="field is-horizontal">
             <div class="field-label is-normal">
-              <label class="label">Kernel Size:</label>
+              <label class="label" dir="auto">{$t('detailView.hyperparameter.kernelSize')}</label>
             </div>
             <input class="input is-very-small" type="number" bind:value={kernelSize} min={padding + 1}
               max={inputSizeWithPadding}>
@@ -200,7 +201,7 @@
         <div class="input-row">
           <div class="field is-horizontal">
             <div class="field-label is-normal">
-              <label class="label">Stride:</label>
+              <label class="label" dir="auto">{$t('detailView.hyperparameter.stride')}</label>
             </div>
             <input class="input is-very-small" type=number id="strideNumber" bind:value={stride} min=1
               max={Math.max(inputSizeWithPadding - kernelSize + 1, 2)}>
@@ -211,15 +212,15 @@
         </div>
       </div>
 
-        <div class="right-part">
+        <div class="right-part" dir="ltr">
           <HyperparameterAnimator on:message={handlePauseFromInteraction} 
             kernel={kernel} image={input} output={outputFinal} isStrideValid={isStrideValid}
             stride={stride} dilation={dilation} padding={padding} isPaused={isPaused}/>
 
-          <div class="annotation">
-            <img src='PUBLIC_URL/assets/img/pointer.svg' alt='pointer icon' width="25px">
+          <div class="annotation" dir="auto">
+            <img src='PUBLIC_URL/assets/img/pointer.svg' alt={$t('detailView.pointerAlt')} width="25px">
             <div class="annotation-text-hyper">
-              <span style="font-weight:600">Hover over</span> the matrices to change kernel position.
+              <span style="font-weight:600">{$t('detailView.hyperparameter.hintBold')}</span>{$t('detailView.hyperparameter.hintRest')}
             </div>
           </div>
           

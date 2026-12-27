@@ -9,6 +9,7 @@ import {
   getExtent, getLinkData
 } from './draw-utils.js';
 import { overviewConfig } from '../config.js';
+import { translate, getT } from '../i18n';
 
 // Configs
 const layerColorScales = overviewConfig.layerColorScales;
@@ -20,7 +21,73 @@ const edgeStrokeWidth = overviewConfig.edgeStrokeWidth;
 const svgPaddings = overviewConfig.svgPaddings;
 const gapRatio = overviewConfig.gapRatio;
 const classLists = overviewConfig.classLists;
+const classKeys = overviewConfig.classKeys;
 const formater = d3.format('.4f');
+
+const formatLayerShortName = (name, lang) => {
+  if (name.includes('conv')) { return translate(lang, 'layers.conv'); }
+  if (name.includes('relu')) { return translate(lang, 'layers.relu'); }
+  if (name.includes('max_pool')) { return translate(lang, 'layers.max_pool'); }
+  if (name === 'input') { return translate(lang, 'layers.input'); }
+  if (name === 'output') { return translate(lang, 'layers.output'); }
+  return name;
+};
+
+const formatLayerDetailedName = (name, lang) => {
+  if (lang !== 'ar') return name;
+  if (name === 'input') return translate(lang, 'layers.input');
+  if (name === 'output') return translate(lang, 'layers.output');
+  const convMatch = name.match(/^conv_(\d+_\d+)$/);
+  if (convMatch) return `${translate(lang, 'layers.conv')} ${convMatch[1]}`;
+  const reluMatch = name.match(/^relu_(\d+_\d+)$/);
+  if (reluMatch) return `${translate(lang, 'layers.relu')} ${reluMatch[1]}`;
+  const poolMatch = name.match(/^max_pool_(\d+)$/);
+  if (poolMatch) return `${translate(lang, 'layers.max_pool')} ${poolMatch[1]}`;
+  return name;
+};
+
+const renderRedChannelText = (textSel, lang) => {
+  textSel.selectAll('*').remove();
+  textSel.text(null);
+  if (lang === 'ar') {
+    textSel.append('tspan')
+      .style('dominant-baseline', 'hanging')
+      .style('fill', '#C95E67')
+      .text(translate(lang, 'overview.redChannelColor'));
+  } else {
+    textSel.append('tspan')
+      .style('dominant-baseline', 'hanging')
+      .style('fill', '#C95E67')
+      .text(translate(lang, 'overview.redChannelColor'));
+    textSel.append('tspan')
+      .style('dominant-baseline', 'hanging')
+      .text(translate(lang, 'overview.redChannelSuffix'));
+  }
+};
+
+export const updateOverviewTranslations = (lang) => {
+  if (!svg) return;
+  svg.selectAll('g.node-output text.output-text')
+    .text((d, i) => translate(lang, `classes.${classKeys[i]}`));
+  svg.selectAll('g.layer-detailed-label title')
+    .text(translate(lang, 'overview.moveToArticle'));
+  svg.selectAll('g.layer-label title')
+    .text(translate(lang, 'overview.moveToArticle'));
+  svg.selectAll('g.layer-detailed-label text.layer-detailed-text')
+    .each(function(d) {
+      if (!d || !d.name) return;
+      const el = d3.select(this);
+      el.select('tspan.layer-name-tspan').text(formatLayerDetailedName(d.name, lang));
+    });
+  svg.selectAll('g.layer-label text.layer-short-text')
+    .text(d => (d && d.name) ? formatLayerShortName(d.name, lang) : '');
+  const redEl = svg.select('g.input-annotation text.channel-red');
+  if (!redEl.empty()) renderRedChannelText(redEl, lang);
+  svg.select('g.input-annotation text.channel-green')
+    .text(translate(lang, 'overview.greenChannel'));
+  svg.select('g.input-annotation text.channel-blue')
+    .text(translate(lang, 'overview.blueChannel'));
+};
 
 // Shared variables
 let svg = undefined;
@@ -464,11 +531,11 @@ export const drawCNN = (width, height, cnnGroup, nodeMouseOverHandler,
     layerGroup.selectAll('g.node-output')
       .on('mouseover', (d, i, g) => {
         nodeMouseOverHandler(d, i, g);
-        hoverInfoStore.set( {show: true, text: `Output value: ${formater(d.output)}`} );
+        hoverInfoStore.set( {show: true, text: getT('overview.hoverOutputValue', { value: formater(d.output) })} );
       })
       .on('mouseleave', (d, i, g) => {
         nodeMouseLeaveHandler(d, i, g);
-        hoverInfoStore.set( {show: false, text: `Output value: ${formater(d.output)}`} );
+        hoverInfoStore.set( {show: false, text: getT('overview.hoverOutputValue', { value: formater(d.output) })} );
       });
     
     if (curLayer[0].layerName !== 'output') {
@@ -507,7 +574,7 @@ export const drawCNN = (width, height, cnnGroup, nodeMouseOverHandler,
         .style('font-size', '11px')
         .style('fill', 'black')
         .style('opacity', 0.5)
-        .text((d, i) => classLists[i]);
+        .text((d, i) => getT(`classes.${classKeys[i]}`));
       
       // Add annotation text to tell readers the exact output probability
       // nodeGroups.append('text')
@@ -584,16 +651,22 @@ export const drawCNN = (width, height, cnnGroup, nodeMouseOverHandler,
       scroll.animateScroll(anchor);
     });
   
+  const initLang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+
   detailedLabels.append('title')
-    .text('Move to article section');
+    .text(translate(initLang, 'overview.moveToArticle'));
     
-  detailedLabels.append('text')
+  const detailedLabelText = detailedLabels.append('text')
+    .attr('class', 'layer-detailed-text')
     .style('opacity', 0.7)
-    .style('dominant-baseline', 'middle')
-    .append('tspan')
+    .style('dominant-baseline', 'middle');
+
+  detailedLabelText.append('tspan')
+    .attr('class', 'layer-name-tspan')
     .style('font-size', '12px')
-    .text(d => d.name)
-    .append('tspan')
+    .text(d => formatLayerDetailedName(d.name, initLang));
+
+  detailedLabelText.append('tspan')
     .style('font-size', '8px')
     .style('font-weight', 'normal')
     .attr('x', 0)
@@ -626,17 +699,13 @@ export const drawCNN = (width, height, cnnGroup, nodeMouseOverHandler,
     });
   
   labels.append('title')
-    .text('Move to article section');
+    .text(translate(initLang, 'overview.moveToArticle'));
   
   labels.append('text')
+    .attr('class', 'layer-short-text')
     .style('dominant-baseline', 'middle')
     .style('opacity', 0.8)
-    .text(d => {
-      if (d.name.includes('conv')) { return 'conv' }
-      if (d.name.includes('relu')) { return 'relu' }
-      if (d.name.includes('max_pool')) { return 'max_pool'}
-      return d.name
-    });
+    .text(d => formatLayerShortName(d.name, initLang));
 
   // Add layer color scale legends
   getLegendGradient(svg, layerColorScales.conv, 'convGradient');
@@ -683,36 +752,29 @@ export const drawCNN = (width, height, cnnGroup, nodeMouseOverHandler,
   let redChannel = inputAnnotation.append('text')
     .attr('x', nodeCoordinate[0][0].x + nodeLength / 2)
     .attr('y', nodeCoordinate[0][0].y + nodeLength + 5)
-    .attr('class', 'annotation-text')
+    .attr('class', 'annotation-text channel-red')
     .style('dominant-baseline', 'hanging')
     .style('text-anchor', 'middle');
   
-  redChannel.append('tspan')
-    .style('dominant-baseline', 'hanging')
-    .style('fill', '#C95E67')
-    .text('Red');
-  
-  redChannel.append('tspan')
-    .style('dominant-baseline', 'hanging')
-    .text(' channel');
+  renderRedChannelText(redChannel, initLang);
 
   inputAnnotation.append('text')
     .attr('x', nodeCoordinate[0][1].x + nodeLength / 2)
     .attr('y', nodeCoordinate[0][1].y + nodeLength + 5)
-    .attr('class', 'annotation-text')
+    .attr('class', 'annotation-text channel-green')
     .style('dominant-baseline', 'hanging')
     .style('text-anchor', 'middle')
     .style('fill', '#3DB665')
-    .text('Green');
+    .text(translate(initLang, 'overview.greenChannel'));
 
   inputAnnotation.append('text')
     .attr('x', nodeCoordinate[0][2].x + nodeLength / 2)
     .attr('y', nodeCoordinate[0][2].y + nodeLength + 5)
-    .attr('class', 'annotation-text')
+    .attr('class', 'annotation-text channel-blue')
     .style('dominant-baseline', 'hanging')
     .style('text-anchor', 'middle')
     .style('fill', '#3F7FBC')
-    .text('Blue');
+    .text(translate(initLang, 'overview.blueChannel'));
 }
 
 /**

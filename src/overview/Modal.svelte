@@ -3,6 +3,7 @@
 
   import { onMount, createEventDispatcher } from 'svelte';
   import { modalStore } from '../stores.js';
+  import { t } from '../i18n';
 
   let modalComponent;
   let valiImg;
@@ -12,7 +13,7 @@
   let usingURL = true;
   let errorInfo = {
     show: false,
-    error: ''
+    errorKey: ''
   };
   const dispatch = createEventDispatcher();
 
@@ -26,8 +27,8 @@
     // The URL is invalid, show an error message on the UI
     showLoading = false;
     errorInfo.show = true;
-    errorInfo.error = usingURL ? "We can't find the image at that URL." :
-      "Not a valid image file.";
+    errorInfo.errorKey = usingURL ? 'modal.errorInvalidUrl' :
+      'modal.errorInvalidFile';
   }
 
   const loadCallback = () => {
@@ -55,7 +56,7 @@
       // If the foreign image does not support CORS -> use this image
       showLoading = false;
       errorInfo.show = true;
-      errorInfo.error = "No permission to load this image."
+      errorInfo.errorKey = 'modal.errorCors';
     }
   }
 
@@ -153,18 +154,20 @@
 
     <div class="modal-card">
       <header class="modal-card-head">
-        <p class="modal-card-title">Add Input Image</p>
-        <button class="delete" aria-label="close" on:click={crossClicked}></button>
+        <p class="modal-card-title">{$t('modal.title')}</p>
+        <button class="delete" aria-label={$t('modal.closeAriaLabel')} on:click={crossClicked}></button>
       </header>
 
       <section class="modal-card-body">
         <div class="field">
           <div class="control has-icons-left"
-            class:is-loading={showLoading}>
+            class:is-loading={showLoading}
+            dir="ltr">
 
             <input class="input small-font" type="url"
+              dir="ltr"
               bind:value={inputValue}
-              placeholder="Paste URL of image...">
+              placeholder={$t('modal.urlPlaceholder')}>
 
             <span class="icon small-font is-left">
               <i class="fas fa-link"></i>
@@ -172,7 +175,7 @@
 
           </div>
 
-          <div class="or-label">or</div>
+          <div class="or-label">{$t('modal.or')}</div>
 
           <div class="file">
             <label class="file-label">
@@ -185,7 +188,7 @@
                   <i class="fas fa-upload"></i>
                 </span>
                 <span class="file-label">
-                  Upload
+                  {$t('modal.upload')}
                 </span>
               </span>
             </label>
@@ -199,18 +202,18 @@
 
         <div class="error-message"
           class:hidden={!errorInfo.show}>
-          {errorInfo.error}
+          {errorInfo.errorKey ? $t(errorInfo.errorKey) : ''}
         </div>
 
         <div class="button-container">
           <button class="button is-smaller"
             on:click={crossClicked}>
-            Cancel
+            {$t('modal.cancel')}
           </button>
 
           <button class="button is-success is-smaller"
             on:click={addClicked}>
-            Add
+            {$t('modal.add')}
           </button>
         </div>
 
@@ -223,7 +226,7 @@
   <!-- An invisible image to check if the user input URL is valid -->
   <img style="display: none"
     id="vali-image"
-    alt="hidden image"
+    alt={$t('modal.hiddenImgAlt')}
     bind:this={valiImg}
     on:error={errorCallback}
     on:load={loadCallback} />

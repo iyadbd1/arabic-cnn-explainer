@@ -21,6 +21,7 @@
   // Overview functions
   import { loadTrainedModel, constructCNN } from '../utils/cnn-tf.js';
   import { overviewConfig } from '../config.js';
+  import { t, locale } from '../i18n';
 
   import {
     addOverlayRect, drawConv1, drawConv2, drawConv3, drawConv4
@@ -35,8 +36,11 @@
   } from './flatten-draw.js';
 
   import {
-    drawOutput, drawCNN, updateCNN, updateCNNLayerRanges, drawCustomImage
+    drawOutput, drawCNN, updateCNN, updateCNNLayerRanges, drawCustomImage,
+    updateOverviewTranslations
   } from './overview-draw.js';
+  import { updateIntermediateTranslations } from './intermediate-draw.js';
+  import { updateFlattenTranslations } from './flatten-draw.js';
 
 
   // View bindings
@@ -169,18 +173,25 @@
   }
 
   let imageOptions = [
-    {file: 'boat_1.jpeg', class: 'lifeboat'},
-    {file: 'bug_1.jpeg', class: 'ladybug'},
-    {file: 'pizza_1.jpeg', class: 'pizza'},
-    {file: 'pepper_1.jpeg', class: 'bell pepper'},
-    {file: 'bus_1.jpeg', class: 'bus'},
-    {file: 'koala_1.jpeg', class: 'koala'},
-    {file: 'espresso_1.jpeg', class: 'espresso'},
-    {file: 'panda_1.jpeg', class: 'red panda'},
-    {file: 'orange_1.jpeg', class: 'orange'},
-    {file: 'car_1.jpeg', class: 'sport car'}
+    {file: 'boat_1.jpeg', classKey: 'lifeboat'},
+    {file: 'bug_1.jpeg', classKey: 'ladybug'},
+    {file: 'pizza_1.jpeg', classKey: 'pizza'},
+    {file: 'pepper_1.jpeg', classKey: 'bell_pepper'},
+    {file: 'bus_1.jpeg', classKey: 'bus'},
+    {file: 'koala_1.jpeg', classKey: 'koala'},
+    {file: 'espresso_1.jpeg', classKey: 'espresso'},
+    {file: 'panda_1.jpeg', classKey: 'red_panda'},
+    {file: 'orange_1.jpeg', classKey: 'orange'},
+    {file: 'car_1.jpeg', classKey: 'sport_car'}
   ];
   let selectedImage = imageOptions[6].file;
+
+  // Keep imperative D3 text labels synced whenever language toggles
+  $: if (svg !== undefined && $locale) {
+    updateOverviewTranslations($locale);
+    updateIntermediateTranslations($locale);
+    updateFlattenTranslations($locale);
+  }
 
   let nodeData;
   let selectedNodeIndex = -1;
@@ -1123,7 +1134,6 @@
     let flatten = cnn[cnn.length - 2];
     cnn.splice(cnn.length - 2, 1);
     cnn.flatten = flatten;
-    console.log(cnn);
 
     updateCNNLayerRanges();
 
@@ -1460,11 +1470,35 @@
     transition: stroke-width 800ms ease-in-out, opacity 300ms ease-in-out;
   }
 
+  :global(html[lang="ar"]) #detailed-button {
+    margin-right: 0;
+    margin-left: 10px;
+  }
+
+  :global(html[lang="ar"]) #hover-label {
+    margin-left: 0;
+    margin-right: 5px;
+  }
+
+  :global(html[lang="ar"]) .image-container {
+    margin-right: 0;
+    margin-left: 10px;
+  }
+
+  :global(html[lang="ar"]) .control > .select > #level-select {
+    padding-left: 2.2em;
+    padding-right: 2.2em;
+  }
+
   :global(.annotation-text) {
     pointer-events: none;
     font-size: 10px;
     font-style: italic;
     fill: gray;
+  }
+
+  :global(html[lang="ar"] .annotation-text) {
+    font-style: normal;
   }
 
   /* Change the cursor style on the detailed view input and output matrices */
@@ -1493,8 +1527,8 @@
           class:disabled={disableControl}
           data-imageName={image.file}>
           <img src="PUBLIC_URL/assets/img/{image.file}"
-            alt="image option"
-            title="{image.class}"
+            alt={$t('overview.imageOptionAlt')}
+            title={$t(`classes.${image.classKey}`)}
             data-imageName={image.file}/>
         </div>
       {/each}
@@ -1508,8 +1542,8 @@
 
           <img class="custom-image"
             src="PUBLIC_URL/assets/img/plus.svg"
-            alt="plus button"
-            title="Add new input image"
+            alt={$t('overview.addImageAlt')}
+            title={$t('overview.addImageTitle')}
             data-imageName="custom"/>
 
           <span class="fa-stack edit-icon"
@@ -1523,16 +1557,16 @@
       <button class="button is-very-small is-link is-light"
         id="hover-label"
         style="opacity:{hoverInfo.show ? 1 : 0}">
-        <span class="icon" style="margin-right: 5px;">
+        <span class="icon" style="margin-right: 5px; margin-left: 5px;">
           <i class="fas fa-crosshairs "></i>
         </span>
-        <span id="hover-label-text">
+        <span id="hover-label-text" dir="auto">
           {hoverInfo.text}
         </span>
       </button>
     </div>
 
-    <div class="right-control">
+    <div class="right-control" dir="ltr">
 
       <button class="button is-very-small"
         id="detailed-button"
@@ -1543,12 +1577,12 @@
           <i class="fas fa-eye"></i>
         </span>
         <span id="hover-label-text">
-          Show detail
+          {$t('overview.showDetail')}
         </span>
       </button>
 
       <div class="control is-very-small has-icons-left"
-        title="Change color scale range">
+        title={$t('overview.colorScaleTitle')}>
         <span class="icon is-left">
           <i class="fas fa-palette"></i>
         </span>
@@ -1556,9 +1590,9 @@
         <div class="select">
           <select bind:value={selectedScaleLevel} id="level-select"
             disabled={disableControl}>
-            <option value="local">Unit</option>
-            <option value="module">Module</option>
-            <option value="global">Global</option>
+            <option value="local">{$t('overview.scaleUnit')}</option>
+            <option value="module">{$t('overview.scaleModule')}</option>
+            <option value="global">{$t('overview.scaleGlobal')}</option>
           </select>
         </div>
       </div>
@@ -1567,14 +1601,14 @@
     
   </div>
 
-  <div class="cnn">
-    <svg id="cnn-svg"></svg>
+  <div class="cnn" dir="ltr">
+    <svg id="cnn-svg" dir="ltr"></svg>
   </div>
 </div>
 
 <Article/>
 
-<div id='detailview'>
+<div id='detailview' dir="ltr">
   {#if selectedNode.data && selectedNode.data.type === 'conv' && selectedNodeIndex != -1}
     <ConvolutionView on:message={handleExitFromDetiledConvView} input={nodeData[selectedNodeIndex].input} 
                       kernel={nodeData[selectedNodeIndex].kernel}

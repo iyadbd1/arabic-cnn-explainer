@@ -5,6 +5,7 @@
   } from './DetailviewUtils.js';
   import HyperparameterDataview from './HyperparameterDataview.svelte';
   import KernelMathView from './KernelMathView.svelte';
+  import { t } from '../i18n';
   // image: nxn array -- prepadded.
   // kernel: mxm array.
   // stride: int
@@ -102,20 +103,20 @@
   }
 </style>
 
-<div class="wrapper">
+<div class="wrapper" dir="ltr">
   <div class="column has-text-centered">
     <div class="header-text">
-      Input ({image.length - 2 * padding}, {image.length - 2 * padding}) <br/>
+      <span dir="auto">{$t('detailView.inputLabel')}</span> <bdi dir="ltr">({image.length - 2 * padding}, {image.length - 2 * padding})</bdi> <br/>
     </div>
     <div class="header-sub-text">
-      After-padding ({image.length}, {image.length})
+      <span dir="auto">{$t('detailView.afterPaddingLabel')}</span> <bdi dir="ltr">({image.length}, {image.length})</bdi>
     </div>
     <HyperparameterDataview on:message={handleMouseover} data={testImage} highlights={inputHighlights}
         outputLength={output.length} stride={stride} padding={padding} isStrideValid={isStrideValid}/>
   </div>
   <div class="column has-text-centered">
     <div class="header-text" style="padding-top: 27px;">
-      Output ({output.length}, {output.length})
+      <span dir="auto">{$t('detailView.outputLabel')}</span> <bdi dir="ltr">({output.length}, {output.length})</bdi>
     </div>
     <div class="header-sub-text">
       &nbsp;

@@ -5,6 +5,7 @@
     generateOutputMappings, getMatrixSliceFromInputHighlights, gridData
   } from './DetailviewUtils.js';
   import Dataview from './Dataview.svelte';
+  import { t } from '../i18n';
 
   export let stride;
   export let dilation
@@ -96,15 +97,15 @@
   }
 </style>
 
-<div class="column has-text-centered">
+<div class="column has-text-centered" dir="ltr">
   <div class="header-text">
-    Input ({testImage.length}, {testImage[0].length})
+    <span dir="auto">{$t('detailView.inputLabel')}</span> <bdi dir="ltr">({testImage.length}, {testImage[0].length})</bdi>
   </div>
 
   <Dataview on:message={handleMouseover} data={testImage} highlights={inputHighlights} outputLength={output.length}
       isKernelMath={false} constraint={getVisualizationSizeConstraint(image.length)} dataRange={dataRange} stride={stride}/>  
 </div>
-<div class="column has-text-centered">
+<div class="column has-text-centered" dir="ltr">
   <span>
     max(
     <Dataview data={testInputMatrixSlice} highlights={outputHighlights} isKernelMath={true} 
@@ -115,9 +116,9 @@
       constraint={getVisualizationSizeConstraint(kernelLength)} dataRange={dataRange}/>
   </span> 
 </div>
-<div class="column has-text-centered">
+<div class="column has-text-centered" dir="ltr">
   <div class="header-text">
-    Output ({testOutput.length}, {testOutput[0].length})
+    <span dir="auto">{$t('detailView.outputLabel')}</span> <bdi dir="ltr">({testOutput.length}, {testOutput[0].length})</bdi>
   </div>
   <Dataview on:message={handleMouseover} data={testOutput} highlights={outputHighlights} isKernelMath={false} 
       outputLength={output.length} constraint={getVisualizationSizeConstraint(output.length)} dataRange={dataRange} stride={stride}/>

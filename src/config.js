@@ -28,5 +28,7 @@ export const overviewConfig = {
   gapRatio: 4,
   overlayRectOffset: 12,
   classLists: ['lifeboat', 'ladybug', 'pizza', 'bell pepper', 'school bus',
-    'koala', 'espresso', 'red panda', 'orange', 'sport car']
+    'koala', 'espresso', 'red panda', 'orange', 'sport car'],
+  classKeys: ['lifeboat', 'ladybug', 'pizza', 'bell_pepper', 'school_bus',
+    'koala', 'espresso', 'red_panda', 'orange', 'sport_car']
 };
