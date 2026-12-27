@@ -25,7 +25,7 @@ export default {
 		sourcemap: true,
 		format: 'iife',
 		name: 'app',
-		file: 'public/bundle.js'
+		file: 'public/build/bundle.js'
 	},
 	plugins: [
 		jsonLoader(),
@@ -39,7 +39,7 @@ export default {
 			}
 		}),
 
-        replace({PUBLIC_URL: production ? '/cnn-explainer' : '', preventAssignment: true}),
+        replace({PUBLIC_URL: '.', preventAssignment: true}),
 
 		// If you have external dependencies installed from
 		// npm, you'll most likely need these plugins. In
