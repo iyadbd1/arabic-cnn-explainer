@@ -157,7 +157,7 @@
 			class="lang-toggle"
 			dir="ltr"
 			on:click={toggleLocale}
-			aria-label={$t('header.toggleAriaLabel')}
+			aria-label="{$t('header.toggleEn')} / {$t('header.toggleAr')} — {$t('header.toggleAriaLabel')}"
 			title={$t('header.toggleAriaLabel')}
 		>
 			<span class="lang-option" class:active={$locale === 'en'}>{$t('header.toggleEn')}</span>
